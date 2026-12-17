@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Self-drawn icon for Kinboard: a wall calendar board with
+       binder rings, a date grid and a heart marking a family
+       day. No upstream logo or trademark used. Transparent
+       background, 8 nodes. -->
+  <rect x="22" y="18" width="84" height="94" rx="12" fill="#2563eb"/>
+  <path d="M22 30 a12 12 0 0 1 12-12 h60 a12 12 0 0 1 12 12 v8 H22 Z" fill="#1e3a8a"/>
+  <rect x="36" y="10" width="7" height="18" rx="3.5" fill="#bfdbfe"/>
+  <rect x="85" y="10" width="7" height="18" rx="3.5" fill="#bfdbfe"/>
+  <path d="M34 58 h8 v8 h-8 Z M48 58 h8 v8 h-8 Z M62 58 h8 v8 h-8 Z M76 58 h8 v8 h-8 Z M34 72 h8 v8 h-8 Z M48 72 h8 v8 h-8 Z M62 72 h8 v8 h-8 Z M34 86 h8 v8 h-8 Z M48 86 h8 v8 h-8 Z" fill="#dbeafe"/>
+  <path d="M88 84 c-2-4 2-8 5-5 c1-1 3-1 4 1 c1 2 0 4-2 6 l-4 4 l-4-4 c-1-1-1-2 1-2 Z" fill="#f87171"/>
+  <path d="M76 86 h4 v8 h-4 Z M90 72 h4 v8 h-4 Z" fill="#f87171"/>
+</svg>
