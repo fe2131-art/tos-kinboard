@@ -1,0 +1,81 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Kinboard: a private family calendar in a single container,
+    # packaged unmodified from the official raymondoooo/kinboard
+    # Docker Hub image, version-pinned to the 0.6.0 tag for amd64
+    # and arm64 (Hub tag API, re-checked by Worker A 2026-12-18:
+    # manifest digest
+    # sha256:b0853a516e136d9bf30e0042a07a7964847d1b84206f18724a4a4d64ffb5948d,
+    # amd64 75,985,992 B, arm64 75,764,661 B),
+    # not latest. AGPL-3.0 licensed (see upstream-LICENSE.txt).
+    # One container, one published port: only the web UI (3200
+    # inside the container) is published, at <NAS>:19541.
+    # No external database is used: the SQLite database, its WAL
+    # sidecars and the nightly backups live in /app/data (see
+    # below). No fixed default login: the first visit shows a
+    # one-time setup screen where the household picks a calendar
+    # name, a time zone and a household password.
+    image: raymondoooo/kinboard:0.6.0
+    container_name: __APP_ID__
+    restart: unless-stopped
+    # /app/data holds kinboard.db (+ its -wal/-shm sidecars) and
+    # the backups/ folder with a timestamped SQLite snapshot
+    # taken automatically every night, pruned to the last 14.
+    # It lives under the TOS app data folder, so uninstall with
+    # data deletion removes everything and nothing is left
+    # outside the app data folder.
+    volumes:
+      - /Volume1/DockerAppData/__APP_ID__/data:/app/data
+    # Web UI only (3200 inside the container) at <NAS>:19541.
+    # Plain unencrypted HTTP, so use it only on a trusted LAN
+    # and never expose it to the internet (see the .lang,
+    # disclosed in all 26 languages). This is the only
+    # published port.
+    ports:
+      - "19541:3200"
+    # No environment variables are set on purpose (Worker A §7):
+    # every variable keeps its upstream default (PORT 3200,
+    # TRUST_PROXY and SECURE_COOKIES off, no webhook, no feed
+    # limit change). Notification settings are the household's
+    # own choice in Settings, not package configuration.
+    # user: "1000:1000" is DELIBERATE (V1 remediation). The
+    # image ships no USER directive (upstream Dockerfile, final
+    # stage defaults to root), so the explicit numeric user
+    # makes non-root execution certain. The upstream entrypoint
+    # (docker-entrypoint.sh) skips its chown step when started
+    # as uid 1000 and runs the server directly as the node user;
+    # the app itself always runs as the unprivileged node user
+    # (uid 1000) per the upstream README. All writes go to the
+    # volume above, so uid 1000 is expected to work; actual
+    # non-root startup is still TO BE CONFIRMED by the live
+    # boot check. The app needs no root-only operation: port
+    # 3200 is unprivileged. No privileged mode, host networking
+    # or device access is needed. This non-root user is
+    # disclosed in the .lang in all 26 languages and in the
+    # submission Remarks. No secrets are set here on purpose:
+    # there is no fixed default password and no API key to bake
+    # in; the household password is chosen at first setup and
+    # API keys are created in Settings.
+    user: "1000:1000"
+    # Healthcheck: restates the image's own HEALTHCHECK (Dockerfile
+    # L78-81: node fetch of /api/health, interval 30s, timeout 5s,
+    # start-period 10s, retries 3). GET /api/health is unauthenticated
+    # and answers 200 {"status":"ok"} only when the server can read
+    # its SQLite database (SELECT 1 probe), 503 otherwise. node is
+    # the image's own runtime, so no extra tool is needed.
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3200/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # NO custom entrypoint (deliberate). The image's own
+    # ENTRYPOINT ["/docker-entrypoint.sh"] drops to the node
+    # user and starts node server/index.js itself.
+
+x-app-meta:
+  web:
+    port: 19541
+    protocol: http
